@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: |
+          dotnet restore src/Folio.App/Folio.App.csproj -p:Platform=x64
+          dotnet restore tests/Folio.Core.Tests/Folio.Core.Tests.csproj
+
+      - name: Run core tests
+        run: dotnet test tests/Folio.Core.Tests/Folio.Core.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+
+      - name: Build app (x64 Release)
+        run: dotnet build src/Folio.App/Folio.App.csproj -c Release -p:Platform=x64 --no-restore

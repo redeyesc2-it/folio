@@ -1,0 +1,707 @@
+<UserControl
+    x:Class="Folio.App.Views.EditorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:h="using:Folio.App.Helpers"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Background="{ThemeResource PaperBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ═════════════════════════ Header ═════════════════════════ -->
+        <Border Grid.Row="0"
+                Background="{ThemeResource HeaderGlassBrush}"
+                BorderBrush="{ThemeResource LineBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid Height="60" Margin="14,0,22,0" ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="BackButton"
+                        Grid.Column="0"
+                        Style="{StaticResource IconButtonStyle}"
+                        Click="BackButton_Click"
+                        h:Loc.Tip="editor.back_tip">
+                    <FontIcon Glyph="&#xE72B;" FontSize="15" />
+                </Button>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,0,0">
+                    <TextBox x:Name="TitleBox"
+                             Width="400"
+                             HorizontalAlignment="Left"
+                             FontFamily="Georgia"
+                             FontWeight="SemiBold"
+                             FontSize="21"
+                             Foreground="{ThemeResource InkBrush}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             CornerRadius="9"
+                             Padding="8,2,8,2"
+                             h:Loc.Placeholder="editor.title_placeholder"
+                             TextChanged="TitleBox_TextChanged"
+                             LostFocus="TitleBox_LostFocus" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,1,0,0">
+                        <Ellipse x:Name="SaveStatusDot" Width="6" Height="6" Fill="{ThemeResource MossBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="SaveStatusText"
+                                   Text=""
+                                   FontSize="11.5"
+                                   Foreground="{ThemeResource MutedBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="HeaderScanButton"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Padding="12,0"
+                            Height="38"
+                            MinHeight="38"
+                            Click="ScanMoreButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE722;" FontSize="14" />
+                            <TextBlock Text="Scan" h:Loc.Key="editor.scan" FontSize="13" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="HeaderImportButton"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Padding="12,0"
+                            Height="38"
+                            MinHeight="38"
+                            Click="ImportMoreButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE8E5;" FontSize="14" />
+                            <TextBlock Text="Import" h:Loc.Key="editor.import" FontSize="13" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="HeaderUploadButton"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Padding="12,0"
+                            Height="38"
+                            MinHeight="38"
+                            h:Loc.Tip="editor.upload_tip"
+                            Click="UploadButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE753;" FontSize="14" Foreground="{ThemeResource AccentInkBrush}" />
+                            <TextBlock x:Name="HeaderUploadText" Text="Upload" h:Loc.Key="editor.upload" FontSize="13" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="HeaderExportButton"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Padding="16,0"
+                            Height="38"
+                            MinHeight="38"
+                            Click="ExportButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE896;" FontSize="14" />
+                            <TextBlock Text="Export" h:Loc.Key="editor.export" FontSize="13.5" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═════════════════════════ Body ═════════════════════════ -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="198" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="310" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ───────────── Filmstrip ───────────── -->
+            <Border Grid.Column="0"
+                    Background="{ThemeResource FilmstripBrush}"
+                    BorderBrush="{ThemeResource LineBrush}"
+                    BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="14,12,12,7">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Ellipse Width="4" Height="4" Fill="{ThemeResource AccentBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="PAGES" h:Loc.Key="editor.pages" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock x:Name="StripCountText" Text="" HorizontalAlignment="Right" FontSize="11.5" Foreground="{ThemeResource MutedBrush}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <ListView x:Name="PageList"
+                              Grid.Row="1"
+                              Margin="8,0,5,0"
+                              SelectionMode="Single"
+                              CanReorderItems="True"
+                              CanDragItems="True"
+                              AllowDrop="True"
+                              ReorderMode="Enabled"
+                              ItemContainerStyle="{StaticResource FilmstripItemStyle}"
+                              SelectionChanged="PageList_SelectionChanged"
+                              DragItemsCompleted="PageList_DragItemsCompleted"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="1,2,1,5">
+                                    <Grid Height="118">
+                                        <Border CornerRadius="12" Background="{ThemeResource ThumbBackplateBrush}" />
+                                        <FontIcon Glyph="&#xE8A5;" FontSize="22" Foreground="{ThemeResource MutedLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="3" />
+                                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5,5,0,0"
+                                                Background="{ThemeResource ThumbBadgeBackdropBrush}" BorderBrush="{ThemeResource ThumbBadgeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6,2">
+                                            <TextBlock Text="{Binding NumberLabel}" FontSize="10.5" FontWeight="SemiBold" Foreground="{ThemeResource InkBrush}" />
+                                        </Border>
+                                    </Grid>
+                                    <Grid Margin="2,6,2,0" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding BadgeLabel}"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource InkSoftBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <FontIcon Grid.Column="1" Glyph="&#xE700;" FontSize="11" Foreground="{ThemeResource MutedLightBrush}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6" Margin="0,4,0,11">
+                        <TextBlock Text="≡" FontSize="14" Foreground="{ThemeResource AccentInkBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="Drag to reorder" h:Loc.Key="editor.drag_reorder" FontSize="11" Foreground="{ThemeResource MutedBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ───────────── Stage ───────────── -->
+            <Grid x:Name="StageArea"
+                  Grid.Column="1"
+                  Background="{ThemeResource StageBrush}"
+                  SizeChanged="StageArea_SizeChanged">
+
+                <!-- Soft stage glow -->
+                <Ellipse Width="720" Height="720"
+                         Fill="{ThemeResource StageGlowBrush}"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         IsHitTestVisible="False" />
+
+                <Border x:Name="ShadowBorder"
+                        Background="{ThemeResource StagePaperShadowBrush}"
+                        CornerRadius="8"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed" />
+
+                <Grid x:Name="CanvasHost"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Margin="0,0,0,18"
+                      Background="Transparent"
+                      Visibility="Collapsed"
+                      PointerPressed="CanvasHost_PointerPressed"
+                      PointerMoved="CanvasHost_PointerMoved"
+                      PointerReleased="CanvasHost_PointerReleased"
+                      PointerCanceled="CanvasHost_PointerCanceled"
+                      PointerCaptureLost="CanvasHost_PointerCaptureLost">
+                    <Border Background="{ThemeResource StagePaperBrush}" CornerRadius="3" />
+                    <Image x:Name="StageImage" Stretch="Fill" />
+                    <Canvas x:Name="OverlayCanvas" IsHitTestVisible="False">
+                        <!-- Crop shading -->
+                        <Rectangle x:Name="CropDimTop" Fill="{ThemeResource CropShadeBrush}" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropDimBottom" Fill="{ThemeResource CropShadeBrush}" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropDimLeft" Fill="{ThemeResource CropShadeBrush}" Visibility="Collapsed" />
+                        <Rectangle x:Name="CropDimRight" Fill="{ThemeResource CropShadeBrush}" Visibility="Collapsed" />
+                        <Border x:Name="CropSelection" BorderBrush="{ThemeResource AccentBrush}" BorderThickness="2" Background="Transparent" Visibility="Collapsed" />
+                        <Border x:Name="CropHandleTL" Width="16" Height="16" CornerRadius="5" Background="{ThemeResource StagePaperBrush}" BorderBrush="{ThemeResource AccentBrush}" BorderThickness="2.5" Visibility="Collapsed" />
+                        <Border x:Name="CropHandleTR" Width="16" Height="16" CornerRadius="5" Background="{ThemeResource StagePaperBrush}" BorderBrush="{ThemeResource AccentBrush}" BorderThickness="2.5" Visibility="Collapsed" />
+                        <Border x:Name="CropHandleBL" Width="16" Height="16" CornerRadius="5" Background="{ThemeResource StagePaperBrush}" BorderBrush="{ThemeResource AccentBrush}" BorderThickness="2.5" Visibility="Collapsed" />
+                        <Border x:Name="CropHandleBR" Width="16" Height="16" CornerRadius="5" Background="{ThemeResource StagePaperBrush}" BorderBrush="{ThemeResource AccentBrush}" BorderThickness="2.5" Visibility="Collapsed" />
+
+                        <!-- Live markup preview -->
+                        <Polyline x:Name="LiveStrokeLine" Visibility="Collapsed" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        <Ellipse x:Name="LiveStrokeDot" Visibility="Collapsed" />
+                    </Canvas>
+                </Grid>
+
+                <ProgressRing x:Name="StageBusy"
+                              Width="26" Height="26"
+                              IsActive="False"
+                              Visibility="Collapsed"
+                              Foreground="{ThemeResource AccentBrush}"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Top"
+                              Margin="0,16,16,0" />
+
+                <TextBlock x:Name="StageMessage"
+                           Visibility="Collapsed"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           MaxWidth="320"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           FontFamily="Georgia"
+                           FontWeight="SemiBold"
+                           FontSize="20"
+                           LineHeight="27"
+                           Foreground="{ThemeResource OnDarkBrush}" />
+
+                <!-- Page info, bottom left -->
+                <Border x:Name="StageInfoPill"
+                        Visibility="Collapsed"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Margin="16,0,0,14"
+                        Background="{ThemeResource StagePillBrush}"
+                        BorderBrush="{ThemeResource StagePillBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="11,5"
+                        IsHitTestVisible="False">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="StagePageText" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource OnDarkBrush}" />
+                        <Border Width="1" Height="10" Background="{ThemeResource StagePillDividerBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="StageDimsText" Text="" FontSize="11.5" Foreground="{ThemeResource OnDarkMutedBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Markup hint, bottom right -->
+                <Border x:Name="DrawHint"
+                        Visibility="Collapsed"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,16,14"
+                        Background="{ThemeResource StagePillBrush}"
+                        BorderBrush="{ThemeResource StageHintBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="11,6"
+                        IsHitTestVisible="False">
+                    <TextBlock x:Name="DrawHintText" Text="" FontSize="11.5" Foreground="{ThemeResource AccentInkBrush}" />
+                </Border>
+
+                <!-- Crop action bar -->
+                <Border x:Name="CropBar"
+                        Visibility="Collapsed"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Margin="12,14,12,0"
+                        Background="{ThemeResource StagePillBrush}"
+                        BorderBrush="{ThemeResource StageHintBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="14,8,8,8">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                        <FontIcon Glyph="&#xE7A8;" FontSize="14" Foreground="{ThemeResource AccentInkBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="Drag the corners to frame your page."
+                                   h:Loc.Key="editor.crop_hint"
+                                   FontSize="12.5"
+                                   Foreground="{ThemeResource OnDarkBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,4,0" />
+                        <Button h:Loc.Key="dlg.cancel"
+                                Style="{StaticResource DarkGhostButtonStyle}"
+                                Foreground="{ThemeResource OnDarkBrush}"
+                                Height="32" MinHeight="32"
+                                Padding="11,0"
+                                FontSize="12.5"
+                                VerticalAlignment="Center"
+                                Click="CropCancel_Click" />
+                        <Button h:Loc.Key="editor.crop_apply"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="32" MinHeight="32"
+                                Padding="13,0"
+                                CornerRadius="8"
+                                FontSize="12.5"
+                                VerticalAlignment="Center"
+                                Click="CropApply_Click" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ───────────── Inspector ───────────── -->
+            <Border Grid.Column="2"
+                    Background="{ThemeResource InspectorBrush}"
+                    BorderBrush="{ThemeResource LineBrush}"
+                    BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="18,12,18,14">
+
+                        <!-- Page heading -->
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock x:Name="PageLabelText" Text="" Style="{StaticResource SectionLabelStyle}" Foreground="{ThemeResource AccentInkBrush}" VerticalAlignment="Center" />
+                            <TextBlock x:Name="PageDimsText" Text="" HorizontalAlignment="Right" FontSize="11" Foreground="{ThemeResource MutedLightBrush}" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Finish -->
+                        <TextBlock Text="FINISH" h:Loc.Key="editor.finish" Style="{StaticResource SectionLabelStyle}" Margin="0,9,0,6" />
+                        <Grid x:Name="FinishPanel" ColumnSpacing="8" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <ToggleButton x:Name="FinishOriginal" Grid.Row="0" Grid.Column="0"
+                                          Style="{StaticResource FilterToggleStyle}" MinHeight="48" HorizontalContentAlignment="Center" Click="Finish_Click">
+                                <TextBlock Text="Original" h:Loc.Key="editor.finish_original" FontSize="12.5" FontWeight="SemiBold" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="FinishClean" Grid.Row="0" Grid.Column="1"
+                                          Style="{StaticResource FilterToggleStyle}" MinHeight="48" HorizontalContentAlignment="Center" Click="Finish_Click">
+                                <TextBlock Text="Clean" h:Loc.Key="editor.finish_clean" FontSize="12.5" FontWeight="SemiBold" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="FinishGray" Grid.Row="1" Grid.Column="0"
+                                          Style="{StaticResource FilterToggleStyle}" MinHeight="48" HorizontalContentAlignment="Center" Click="Finish_Click">
+                                <TextBlock Text="Gray" h:Loc.Key="editor.finish_gray" FontSize="12.5" FontWeight="SemiBold" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="FinishInk" Grid.Row="1" Grid.Column="1"
+                                          Style="{StaticResource FilterToggleStyle}" MinHeight="48" HorizontalContentAlignment="Center" Click="Finish_Click">
+                                <TextBlock Text="Ink" h:Loc.Key="editor.finish_ink" FontSize="12.5" FontWeight="SemiBold" />
+                            </ToggleButton>
+                        </Grid>
+
+                        <Border Height="1" Background="{ThemeResource LineSoftBrush}" Margin="0,11,0,0" />
+
+                        <!-- Frame -->
+                        <TextBlock Text="FRAME" h:Loc.Key="editor.frame" Style="{StaticResource SectionLabelStyle}" Margin="0,9,0,6" />
+                        <StackPanel x:Name="FramePanel" Spacing="7">
+                            <Grid ColumnSpacing="7">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="RotateLeftButton" Grid.Column="0"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Height="36" MinHeight="36" Padding="6,0" FontSize="12.5"
+                                        HorizontalAlignment="Stretch"
+                                        Click="RotateLeftButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                        <TextBlock Text="↺" FontSize="16" Foreground="{ThemeResource AccentInkBrush}" />
+                                        <TextBlock Text="Rotate left" h:Loc.Key="editor.rotate_left" FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="RotateRightButton" Grid.Column="1"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Height="36" MinHeight="36" Padding="6,0" FontSize="12.5"
+                                        HorizontalAlignment="Stretch"
+                                        Click="RotateRightButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                        <TextBlock Text="↻" FontSize="16" Foreground="{ThemeResource AccentInkBrush}" />
+                                        <TextBlock Text="Rotate right" h:Loc.Key="editor.rotate_right" FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <Grid ColumnSpacing="7">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="CropButton" Grid.Column="0"
+                                              Style="{StaticResource SecondaryToggleStyle}"
+                                              Height="36" MinHeight="36" Padding="6,0" FontSize="12.5"
+                                              Click="CropButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE7A8;" FontSize="13" />
+                                        <TextBlock Text="Crop" h:Loc.Key="editor.crop" FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </ToggleButton>
+                                <Button x:Name="ResetButton" Grid.Column="1"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Height="36" MinHeight="36" Padding="6,0" FontSize="12.5"
+                                        HorizontalAlignment="Stretch"
+                                        Click="ResetButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="↺" FontSize="15" Foreground="{ThemeResource AccentInkBrush}" />
+                                        <TextBlock Text="Reset edits" h:Loc.Key="editor.reset_edits" FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <Border Height="1" Background="{ThemeResource LineSoftBrush}" Margin="0,11,0,0" />
+
+                        <!-- Markup -->
+                        <TextBlock Text="MARKUP" h:Loc.Key="editor.markup" Style="{StaticResource SectionLabelStyle}" Margin="0,9,0,6" />
+                        <StackPanel x:Name="MarkupPanel" Spacing="8">
+                            <Border Background="{ThemeResource PaperDeepBrush}" CornerRadius="10" Padding="3" BorderBrush="{ThemeResource LineSoftBrush}" BorderThickness="1">
+                                <Grid ColumnSpacing="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton x:Name="MarkupNone" Grid.Column="0" h:Loc.Key="editor.tool_none" Style="{StaticResource SegmentToggleStyle}" Click="MarkupTool_Click" />
+                                    <ToggleButton x:Name="MarkupPen" Grid.Column="1" h:Loc.Key="editor.tool_pen" Style="{StaticResource SegmentToggleStyle}" Click="MarkupTool_Click" />
+                                    <ToggleButton x:Name="MarkupHighlight" Grid.Column="2" h:Loc.Key="editor.tool_highlighter" Style="{StaticResource SegmentToggleStyle}" Click="MarkupTool_Click" />
+                                </Grid>
+                            </Border>
+
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="58" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="COLOUR" h:Loc.Key="editor.colour" Style="{StaticResource SectionLabelStyle}" FontSize="9.5" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+                                    <ToggleButton x:Name="Swatch1" Style="{StaticResource SwatchToggleStyle}" Click="Swatch_Click" />
+                                    <ToggleButton x:Name="Swatch2" Style="{StaticResource SwatchToggleStyle}" Click="Swatch_Click" />
+                                    <ToggleButton x:Name="Swatch3" Style="{StaticResource SwatchToggleStyle}" Click="Swatch_Click" />
+                                    <ToggleButton x:Name="Swatch4" Style="{StaticResource SwatchToggleStyle}" Click="Swatch_Click" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="58" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="WEIGHT" h:Loc.Key="editor.weight" Style="{StaticResource SectionLabelStyle}" FontSize="9.5" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Background="{ThemeResource PaperDeepBrush}" CornerRadius="10" Padding="3" BorderBrush="{ThemeResource LineSoftBrush}" BorderThickness="1">
+                                    <Grid ColumnSpacing="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <ToggleButton x:Name="SizeFine" Grid.Column="0" h:Loc.Key="editor.weight_fine" Style="{StaticResource SegmentToggleStyle}" Padding="4,5" Click="Size_Click" />
+                                        <ToggleButton x:Name="SizeMedium" Grid.Column="1" h:Loc.Key="editor.weight_medium" Style="{StaticResource SegmentToggleStyle}" Padding="4,5" Click="Size_Click" />
+                                        <ToggleButton x:Name="SizeBold" Grid.Column="2" h:Loc.Key="editor.weight_bold" Style="{StaticResource SegmentToggleStyle}" Padding="4,5" Click="Size_Click" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid ColumnSpacing="7">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="UndoButton" Grid.Column="0"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Height="34" MinHeight="34" Padding="6,0" FontSize="12.5"
+                                        HorizontalAlignment="Stretch"
+                                        Click="UndoButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE7A7;" FontSize="13" />
+                                        <TextBlock Text="Undo mark" h:Loc.Key="editor.undo_mark" FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="ClearMarkupButton" Grid.Column="1"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Height="34" MinHeight="34" Padding="6,0" FontSize="12.5"
+                                        HorizontalAlignment="Stretch"
+                                        Click="ClearMarkupButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="12.5" />
+                                        <TextBlock Text="Clear ink" h:Loc.Key="editor.clear_ink" FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <Border Height="1" Background="{ThemeResource LineSoftBrush}" Margin="0,11,0,0" />
+
+                        <!-- Page actions -->
+                        <TextBlock Text="PAGE" h:Loc.Key="editor.page" Style="{StaticResource SectionLabelStyle}" Margin="0,9,0,6" />
+                        <StackPanel x:Name="PagePanel" Spacing="7">
+                            <Grid ColumnSpacing="7">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="MoveEarlierButton" Grid.Column="0"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Height="34" MinHeight="34" Padding="6,0" FontSize="12.5"
+                                        HorizontalAlignment="Stretch"
+                                        Click="MoveEarlierButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                        <TextBlock Text="↑" FontSize="14" Foreground="{ThemeResource AccentInkBrush}" />
+                                        <TextBlock Text="Move earlier" h:Loc.Key="editor.move_earlier" FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="MoveLaterButton" Grid.Column="1"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Height="34" MinHeight="34" Padding="6,0" FontSize="12.5"
+                                        HorizontalAlignment="Stretch"
+                                        Click="MoveLaterButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                        <TextBlock Text="↓" FontSize="14" Foreground="{ThemeResource AccentInkBrush}" />
+                                        <TextBlock Text="Move later" h:Loc.Key="editor.move_later" FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <Button x:Name="DeletePageButton"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Foreground="{ThemeResource DangerBrush}"
+                                    Height="34" MinHeight="34" Padding="6,0" FontSize="12.5"
+                                    HorizontalAlignment="Stretch"
+                                    Click="DeletePageButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="12.5" Foreground="{ThemeResource DangerBrush}" />
+                                    <TextBlock Text="Delete page" h:Loc.Key="editor.delete_page" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource DangerBrush}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- ═════════════════════════ Export sheet ═════════════════════════ -->
+        <Grid x:Name="ExportOverlay"
+              Grid.RowSpan="2"
+              Background="{ThemeResource ScrimBrush}"
+              Visibility="Collapsed">
+            <Border x:Name="ExportCard"
+                    Background="{ThemeResource DialogBrush}"
+                    BorderBrush="{ThemeResource DialogAccentBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="26"
+                    Width="540"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Height="3" Background="{ThemeResource AccentGradientBrush}" CornerRadius="25,25,0,0" />
+                    <StackPanel Grid.Row="1" Margin="28,20,28,24">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Export"
+                                           h:Loc.Key="export.title"
+                                           FontFamily="Georgia"
+                                           FontWeight="SemiBold"
+                                           FontSize="26"
+                                           LineHeight="32"
+                                           Foreground="{ThemeResource InkBrush}" />
+                                <TextBlock x:Name="ExportSummaryText"
+                                           Text=""
+                                           FontSize="13"
+                                           Foreground="{ThemeResource MutedBrush}"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Button Style="{StaticResource IconButtonStyle}"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Click="ExportClose_Click"
+                                    h:Loc.Tip="export.close_tip">
+                                <FontIcon Glyph="&#xE711;" FontSize="14" />
+                            </Button>
+                        </Grid>
+
+                        <!-- Format -->
+                        <TextBlock Text="FORMAT" h:Loc.Key="export.format" Style="{StaticResource SectionLabelStyle}" Margin="0,18,0,7" />
+                        <Border Background="{ThemeResource PaperDeepBrush}" CornerRadius="10" Padding="3" BorderBrush="{ThemeResource LineSoftBrush}" BorderThickness="1">
+                            <Grid ColumnSpacing="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="ExportFormatPdf" Grid.Column="0" h:Loc.Key="export.format_pdf" Style="{StaticResource SegmentToggleStyle}" MinHeight="36" Click="ExportFormat_Click" />
+                                <ToggleButton x:Name="ExportFormatPng" Grid.Column="1" h:Loc.Key="export.format_png" Style="{StaticResource SegmentToggleStyle}" MinHeight="36" Click="ExportFormat_Click" />
+                                <ToggleButton x:Name="ExportFormatJpg" Grid.Column="2" h:Loc.Key="export.format_jpg" Style="{StaticResource SegmentToggleStyle}" MinHeight="36" Click="ExportFormat_Click" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Fidelity -->
+                        <TextBlock Text="QUALITY" h:Loc.Key="export.quality" Style="{StaticResource SectionLabelStyle}" Margin="0,15,0,7" />
+                        <Border Background="{ThemeResource PaperDeepBrush}" CornerRadius="10" Padding="3" BorderBrush="{ThemeResource LineSoftBrush}" BorderThickness="1">
+                            <Grid ColumnSpacing="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="FidelityHigh" Grid.Column="0" h:Loc.Key="export.q_high" Style="{StaticResource SegmentToggleStyle}" MinHeight="36" Click="ExportFidelity_Click" />
+                                <ToggleButton x:Name="FidelityBalanced" Grid.Column="1" h:Loc.Key="export.q_balanced" Style="{StaticResource SegmentToggleStyle}" MinHeight="36" Click="ExportFidelity_Click" />
+                                <ToggleButton x:Name="FidelityCompact" Grid.Column="2" h:Loc.Key="export.q_compact" Style="{StaticResource SegmentToggleStyle}" MinHeight="36" Click="ExportFidelity_Click" />
+                            </Grid>
+                        </Border>
+
+                        <!-- PDF page size -->
+                        <StackPanel x:Name="PdfPagePanel">
+                            <TextBlock Text="PDF PAGE SIZE" h:Loc.Key="export.pdf_size" Style="{StaticResource SectionLabelStyle}" Margin="0,15,0,7" />
+                            <Border Background="{ThemeResource PaperDeepBrush}" CornerRadius="10" Padding="3" BorderBrush="{ThemeResource LineSoftBrush}" BorderThickness="1">
+                                <Grid ColumnSpacing="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton x:Name="PdfSizeA4Fit" Grid.Column="0" h:Loc.Key="export.pdf_a4_fit" Style="{StaticResource SegmentToggleStyle}" MinHeight="36" Click="PdfSize_Click" />
+                                    <ToggleButton x:Name="PdfSizeFullBleed" Grid.Column="1" h:Loc.Key="export.pdf_a4_full" Style="{StaticResource SegmentToggleStyle}" MinHeight="36" Click="PdfSize_Click" />
+                                    <ToggleButton x:Name="PdfSizeMatch" Grid.Column="2" h:Loc.Key="export.pdf_match" Style="{StaticResource SegmentToggleStyle}" MinHeight="36" Click="PdfSize_Click" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Markup -->
+                        <Border Margin="0,16,0,0" Background="{ThemeResource PaperDeepBrush}" BorderBrush="{ThemeResource LineSoftBrush}" BorderThickness="1" CornerRadius="13" Padding="12,6,12,6">
+                            <CheckBox x:Name="IncludeMarkupCheck"
+                                      h:Loc.Key="export.include_markup"
+                                      IsChecked="True"
+                                      FontSize="13"
+                                      FontWeight="SemiBold"
+                                      MinWidth="0"
+                                      />
+                        </Border>
+
+                        <!-- Output note -->
+                        <Border Margin="0,13,0,0" Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource AccentLineBrush}" BorderThickness="1" CornerRadius="13" Padding="12,10">
+                            <Grid ColumnSpacing="9">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE8B5;" FontSize="14" Foreground="{ThemeResource AccentInkBrush}" VerticalAlignment="Top" Margin="0,1,0,0" />
+                                <TextBlock x:Name="ExportNoteText" Grid.Column="1" FontSize="12" LineHeight="18" Foreground="{ThemeResource AccentInkBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Actions -->
+                        <Grid Margin="0,20,0,0" ColumnSpacing="9">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0"
+                                    h:Loc.Key="dlg.cancel"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Click="ExportClose_Click" />
+                            <Button x:Name="ExportConfirmButton"
+                                    Grid.Column="1"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Padding="20,0"
+                                    MinWidth="164"
+                                    Click="ExportConfirm_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                    <FontIcon x:Name="ExportConfirmIcon" Glyph="&#xE896;" FontSize="14" />
+                                    <TextBlock x:Name="ExportConfirmText" Text="" FontSize="14" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

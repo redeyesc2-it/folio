@@ -1,0 +1,43 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+[Tt]est[Rr]esult*/
+*.VisualState.xml
+*.binlog
+
+# Release artifacts produced locally (CI uploads these to GitHub Releases)
+artifacts/
+
+# IDE and user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+
+# Local secrets and machine-specific settings (never commit these)
+*.secret
+*.pfx
+*.snk
+secrets.json
+nextcloud.json
+gdrive.json
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store

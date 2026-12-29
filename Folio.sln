@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Folio.Core", "src\Folio.Core\Folio.Core.csproj", "{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C01}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Folio.App", "src\Folio.App\Folio.App.csproj", "{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C02}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Folio.Core.Tests", "tests\Folio.Core.Tests\Folio.Core.Tests.csproj", "{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C03}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C01}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C01}.Debug|x64.Build.0 = Debug|Any CPU
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C01}.Release|x64.ActiveCfg = Release|Any CPU
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C01}.Release|x64.Build.0 = Release|Any CPU
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C02}.Debug|x64.ActiveCfg = Debug|x64
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C02}.Debug|x64.Build.0 = Debug|x64
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C02}.Release|x64.ActiveCfg = Release|x64
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C02}.Release|x64.Build.0 = Release|x64
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C03}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C03}.Debug|x64.Build.0 = Debug|Any CPU
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C03}.Release|x64.ActiveCfg = Release|Any CPU
+		{4B0F7A63-1C1B-4B3B-9C6A-5A1E1D4B2C03}.Release|x64.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
