@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Folio.Core;
 using Folio.Core.Cloud;
 using Folio.Core.Scanning;
 using Microsoft.UI.Xaml;
@@ -11,7 +12,7 @@ namespace Folio.App.Helpers;
 
 /// <summary>
 /// Tiny in-app localisation service. English, French and Arabic ship in the box;
-/// the choice is remembered in %LocalAppData%\Folio\settings.json. XAML elements
+/// the choice is remembered in the app's private settings.json. XAML elements
 /// opt in with <c>h:Loc.Key="some.key"</c> (text/content), <c>h:Loc.Placeholder</c>
 /// or <c>h:Loc.Tip</c> and update live when the language changes.
 /// </summary>
@@ -444,10 +445,7 @@ public static class Loc
         _ => CultureInfo.GetCultureInfo("en-US"),
     };
 
-    private static string SettingsFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folio");
-
-    private static string SettingsPath => Path.Combine(SettingsFolder, "settings.json");
+    private static string SettingsPath => AppPaths.SettingsPath;
 
     public static void Load()
     {

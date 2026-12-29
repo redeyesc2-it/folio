@@ -26,8 +26,7 @@ public sealed partial class DocumentStore
 
     public DocumentStore(string? root = null)
     {
-        _root = Path.GetFullPath(root ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folio", "Library"));
+        _root = Path.GetFullPath(root ?? AppPaths.LibraryRoot);
         Directory.CreateDirectory(_root);
     }
 

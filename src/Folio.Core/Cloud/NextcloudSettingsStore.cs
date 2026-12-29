@@ -4,9 +4,9 @@ using System.Text.Json;
 namespace Folio.Core.Cloud;
 
 /// <summary>
-/// Persists Nextcloud connection details under %LocalAppData%\Folio\nextcloud.json.
-/// The app password is encrypted for the current Windows user with DPAPI, so the file alone
-/// never contains a readable secret.
+/// Persists Nextcloud connection details under <see cref="AppPaths.NextcloudSettingsPath"/>
+/// (the app's private data folder). The app password is encrypted for the current Windows user
+/// with DPAPI, so the file alone never contains a readable secret.
 /// </summary>
 public sealed class NextcloudSettingsStore
 {
@@ -21,8 +21,7 @@ public sealed class NextcloudSettingsStore
 
     public NextcloudSettingsStore(string? filePath = null)
     {
-        _filePath = System.IO.Path.GetFullPath(filePath ?? System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folio", "nextcloud.json"));
+        _filePath = System.IO.Path.GetFullPath(filePath ?? AppPaths.NextcloudSettingsPath);
     }
 
     public string FilePath => _filePath;

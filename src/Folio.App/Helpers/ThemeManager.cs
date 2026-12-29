@@ -1,11 +1,12 @@
 using System.Text.Json;
+using Folio.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
 namespace Folio.App.Helpers;
 
 /// <summary>
-/// Day / night appearance. The choice is remembered in %LocalAppData%\Folio\settings.json
+/// Day / night appearance. The choice is remembered in the app's private settings.json
 /// next to the language. XAML picks up the change through {ThemeResource}; code-behind
 /// asks <see cref="Brush"/> for the active palette.
 /// </summary>
@@ -29,10 +30,7 @@ public static class ThemeManager
 
     public static ElementTheme ElementTheme => IsDark ? ElementTheme.Dark : ElementTheme.Light;
 
-    private static string SettingsFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folio");
-
-    private static string SettingsPath => Path.Combine(SettingsFolder, "settings.json");
+    private static string SettingsPath => AppPaths.SettingsPath;
 
     public static void Load()
     {
@@ -113,7 +111,7 @@ public static class ThemeManager
     {
         try
         {
-            Directory.CreateDirectory(SettingsFolder);
+            Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
             File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new { language = Loc.Language, theme = _mode }));
         }
         catch

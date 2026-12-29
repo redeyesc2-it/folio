@@ -36,3 +36,6 @@ jobs:
 
       - name: Build app (x64 Release)
         run: dotnet build src/Folio.App/Folio.App.csproj -c Release -p:Platform=x64 --no-restore
+
+      - name: Build Store package (placeholder identity)
+        run: ./scripts/build-store.ps1 -OutputDir artifacts/store

@@ -8,14 +8,16 @@ Folio has its own quiet, editorial look: warm paper and oat surfaces, an espress
 
 ## Download and install (Windows x64)
 
-Every tagged release (`v1.0.0` and later) publishes two downloads on the repository's [Releases](https://github.com/redeyesc2-it/folio/releases) page:
+Every tagged release (`v1.0.1` and later) publishes downloads on the repository's [Releases](https://github.com/redeyesc2-it/folio/releases) page plus a verified Microsoft Store upload package as a workflow artifact:
 
 | Download | What it is |
 | --- | --- |
 | `Folio-Setup-<version>.exe` | Inno Setup installer. Per-user (no administrator prompt), installs to `%LocalAppData%\Programs\Folio`, adds a Start Menu entry, an uninstaller and an optional desktop shortcut. The wizard is available in English, French and Arabic. |
-| `Folio-<version>-win-x64.zip` | Portable folder. Extract it anywhere and run `Folio.exe`. Nothing is written outside `%LocalAppData%\Folio` except your own exported files. |
+| `Folio-<version>-win-x64.zip` | Portable folder. Extract it anywhere and run `Folio.exe`. Nothing is written outside `%LocalAppData%\Folio Studio` except your own exported files. |
 
 Both packages are **self-contained**: the .NET 8 runtime and the Windows App SDK are bundled, so no separate runtime install is needed.
+
+The Microsoft Store package (`.msixupload`) is built from the same source with `scripts\build-store.ps1`; see [Build the Microsoft Store package (MSIX)](#build-the-microsoft-store-package-msix). Unpackaged builds keep their data in `%LocalAppData%\Folio Studio`; MSIX / Store builds keep theirs in the package's isolated `LocalState` folder. A fresh install starts with an empty Library, no saved settings (English, Night) and no cloud configuration. Demo content is never preloaded: **Try a sample folio** only runs when you click it.
 
 Requirements:
 
@@ -23,7 +25,7 @@ Requirements:
 - Optional: a scanner with a Windows WIA driver (any brand — see [Scanner compatibility](#scanner-compatibility)).
 - Optional: a Nextcloud account on your own server, and/or a Google account with your own Google Cloud OAuth desktop client (see [Cloud archiving](#cloud-archiving)).
 
-Uninstalling removes the program files. Your folios, settings and cloud connections in `%LocalAppData%\Folio` are deliberately left in place so an upgrade or reinstall keeps your library.
+Uninstalling removes the program files. Your folios, settings and cloud connections in `%LocalAppData%\Folio Studio` are deliberately left in place so an upgrade or reinstall keeps your library. The public app never reads or writes `%LocalAppData%\Folio`, so it stays isolated from any other application's data.
 
 ---
 
@@ -144,7 +146,7 @@ If `dotnet` is not on your `PATH` but you have a local SDK installed, call it ex
 
 NuGet packages are restored on the first build: `Microsoft.WindowsAppSDK 1.8.260921001`, `Microsoft.Windows.SDK.BuildTools 10.0.26100.9457`, `SkiaSharp 3.119.4` (rendering, filters, markup, sample generation and PDF creation), and xUnit for tests.
 
-The app is an unpackaged WinUI 3 desktop app (`WindowsPackageType=None`, `WindowsAppSDKSelfContained=true`, `net8.0-windows10.0.19041.0`, x64), so a build folder or publish folder runs directly.
+The default build is an unpackaged WinUI 3 desktop app (`WindowsPackageType=None`, `WindowsAppSDKSelfContained=true`, `net8.0-windows10.0.19041.0`, x64), so a build folder or publish folder runs directly. The same project also builds the packaged Microsoft Store edition when `EnableMsixTooling=true` and `WindowsPackageType=MSIX` are passed.
 
 ### Publish a self-contained build
 
@@ -161,7 +163,7 @@ Install [Inno Setup 6](https://jrsoftware.org/isdl.php), publish as above, then 
 ```powershell
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\Folio.iss
 # optional: override the version shown in the file name and Apps & features
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=1.0.0 installer\Folio.iss
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=1.0.1 installer\Folio.iss
 ```
 
 The installer is written to `artifacts\installer\Folio-Setup-<version>.exe` (about 61 MB, LZMA2-compressed). It installs per user, needs no admin rights, supports English / French / Arabic UI languages, creates Start Menu shortcuts and an optional desktop shortcut, and registers an uninstaller. The installer and app icon come from `src\Folio.App\Assets\folio.ico`.
@@ -169,23 +171,51 @@ The installer is written to `artifacts\installer\Folio-Setup-<version>.exe` (abo
 To produce the portable ZIP locally:
 
 ```powershell
-$stage = "artifacts\release\Folio-1.0.0-win-x64"
+$stage = "artifacts\release\Folio-1.0.1-win-x64"
 New-Item -ItemType Directory -Force (Split-Path $stage) | Out-Null
 Copy-Item -Recurse artifacts\publish\win-x64 $stage
 Compress-Archive -Path $stage -DestinationPath "$stage.zip" -CompressionLevel Optimal
 ```
 
+### Build the Microsoft Store package (MSIX)
+
+`src\Folio.App\Package.appxmanifest` describes the full-trust x64 WinUI 3 package; the Store tile, logo and splash images are in `src\Folio.App\Assets\Store`. The identity checked into the manifest is a local placeholder. Build the upload package with:
+
+```powershell
+# Local verification package (placeholder identity; cannot be submitted)
+.\scripts\build-store.ps1
+
+# Store-ready package for Partner Center (pass the exact identity from Partner Center)
+.\scripts\build-store.ps1 `
+  -IdentityName "12345Publisher.FolioScanStudio" `
+  -Publisher "CN=01234567-89ab-cdef-0123-456789abcdef" `
+  -PublisherDisplayName "Your Publisher Name"
+```
+
+The script performs a Release rebuild with `EnableMsixTooling=true`, `WindowsPackageType=MSIX`, `UapAppxPackageBuildMode=StoreUpload`, `AppxBundle=Never`, `AppxSymbolPackageEnabled=false` and `AppxPackageSigningEnabled=false`, substitutes the identity and version into a generated copy of the manifest, writes `artifacts\store\Folio-<version>-x64.msixupload`, and checks the manifest, required assets and payload inside the package. Store packages are left unsigned because Microsoft signs them during submission; no certificate or Visual Studio installation is needed (the build uses the .NET SDK and the MSIX build tools restored by NuGet).
+
+The identity values can also be supplied through the `FOLIO_STORE_IDENTITY_NAME`, `FOLIO_STORE_PUBLISHER` and `FOLIO_STORE_PUBLISHER_DISPLAY_NAME` environment variables, which the release workflow reads from repository variables of the same names.
+
+Publishing to the Microsoft Store:
+
+1. Reserve the app name in [Partner Center](https://partner.microsoft.com/dashboard) (Apps and capabilities > New product > MSIX or PWA app) and copy `Package/Identity/Name`, `Package/Identity/Publisher` and `Package/Properties/PublisherDisplayName` from Product identity.
+2. Build the package with those exact values (or set the three repository variables and run the Release workflow).
+3. In Partner Center open the app's **Packages** page and upload the `.msixupload`; Windows signs it during submission.
+4. Complete the Store listing (description, screenshots, age rating, pricing and availability) and submit for certification.
+
+The project cannot reserve a Partner Center name or submit on your behalf; those steps require your Microsoft Partner Center account. The Microsoft Store requires the fourth version part to be 0 and the first part to be non-zero; the script enforces this.
+
 ### Automated builds with GitHub Actions
 
-- `.github/workflows/ci.yml` runs on every push to `main` and on pull requests: restores both projects, runs the core test suite in Release and builds the x64 Release app.
-- `.github/workflows/release.yml` runs when a tag such as `v1.0.0` is pushed (or manually via *Run workflow* with an existing tag). It runs the tests, publishes the self-contained app, packages the portable ZIP, installs Inno Setup 6, compiles the installer, creates or updates the GitHub Release with both files attached and keeps them as workflow artifacts.
+- `.github/workflows/ci.yml` runs on every push to `main` and on pull requests: restores both projects, runs the core test suite in Release, builds the x64 Release app and builds a verification Store package with placeholder identity.
+- `.github/workflows/release.yml` runs when a tag such as `v1.0.1` is pushed (or manually via *Run workflow* with an existing tag). It runs the tests, publishes the self-contained app, packages the portable ZIP, installs Inno Setup 6, compiles the installer, builds the Microsoft Store `.msixupload` (using repository variables `FOLIO_STORE_IDENTITY_NAME`, `FOLIO_STORE_PUBLISHER` and `FOLIO_STORE_PUBLISHER_DISPLAY_NAME` when all three are set, otherwise a placeholder identity), creates or updates the GitHub Release with the ZIP and installer (and attaches the `.msixupload` when the Store identity variables are configured) and keeps the outputs as workflow artifacts.
 
 To ship a new version:
 
 ```powershell
-# bump <Version> in src\Folio.App\Folio.App.csproj (and installer\Folio.iss if you like)
-git commit -am "Release v1.0.0"
-git tag v1.0.0
+# bump <Version> in src\Folio.App\Folio.App.csproj, src\Folio.App\Package.appxmanifest and installer\Folio.iss
+git commit -am "Release v1.0.1"
+git tag v1.0.1
 git push origin main --tags
 ```
 
@@ -211,10 +241,10 @@ git push origin main --tags
 
 ## Where your data lives
 
-Folio stores its library and settings locally under:
+Unpackaged builds (installer and portable ZIP) store their library and settings locally under:
 
 ```text
-%LocalAppData%\Folio\
+%LocalAppData%\Folio Studio\
   Library\
     <document-id>\
       document.json          folio metadata, page order, edits and strokes
@@ -227,11 +257,25 @@ Folio stores its library and settings locally under:
                              (secret and refresh token DPAPI-encrypted)
 ```
 
+Microsoft Store / MSIX builds use the application-data folder Windows assigns to the package (nothing is written to `%LocalAppData%\Folio Studio` or `%LocalAppData%\Folio`):
+
+```text
+%LocalAppData%\Packages\<PackageFamilyName>\LocalState\
+  Library\
+  settings.json
+  nextcloud.json
+  gdrive.json
+```
+
+Both locations use the same layout and rules:
+
 - Original page images are written once and never overwritten by edits.
 - `document.json` is written atomically after each save so a crash cannot leave a half-written library file.
 - Deleting a folio from the Library or from the editor removes its folder and originals from disk.
 - Secrets are encrypted with Windows DPAPI (`CryptProtectData`) for the current Windows user; settings files are created only when you actually change something.
-- Uninstalling Folio does not remove `%LocalAppData%\Folio`; delete that folder yourself if you want a completely clean state.
+- A fresh install starts with an empty `Library` folder and no settings files (English, Night, no cloud providers).
+- The public app uses `%LocalAppData%\Folio Studio` (or the MSIX package's `LocalState`) and never reads or writes `%LocalAppData%\Folio`.
+- Uninstalling an unpackaged build does not remove `%LocalAppData%\Folio Studio`; delete that folder yourself if you want a completely clean state. (Microsoft Store installs are managed by Windows.)
 
 ---
 
@@ -240,12 +284,15 @@ Folio stores its library and settings locally under:
 ```text
 Folio.sln
 .github/workflows/
-  ci.yml                       build + test on push / pull request
-  release.yml                  tag-driven self-contained publish, installer and GitHub Release
+  ci.yml                       build + test + Store package verification on push / pull request
+  release.yml                  tag-driven publish, installer, Store package and GitHub Release
 installer/
   Folio.iss                    Inno Setup 6 script (per-user x64 installer, EN / FR / AR)
+scripts/
+  build-store.ps1              builds and validates the Microsoft Store .msixupload (identity substitution)
 src/
   Folio.Core/                  Platform-neutral core library (net8.0-windows)
+    AppPaths.cs                isolated data root (%LocalAppData%\Folio Studio or MSIX LocalState)
     Models/                    FolioDocument, PageDocument, CropRect, strokes, enums
     Documents/                 DocumentStore (library), PageTransforms, PageOrder
     Imaging/                   ImageLoader, PageRenderer, ColorAdjustments (SkiaSharp)
@@ -260,9 +307,11 @@ src/
     Styles/Theme.xaml          warm paper / espresso / clay palette, Day/Night dictionaries, control styles
     Helpers/                   Loc (English / French / Arabic localisation, cloud and scanner
                                error text), ThemeManager, Motion, ImageUtil
-    Assets/                    Folio brand mark (folio-icon.png) and app icon (folio.ico)
+    Assets/                    Folio brand mark (folio-icon.png), app icon (folio.ico)
+    Assets/Store/              Microsoft Store tile, logo and splash-screen images
+    Package.appxmanifest       MSIX / Microsoft Store manifest (placeholder identity)
 tests/
-  Folio.Core.Tests/            xUnit tests for store, renderer, export, samples, WIA
+  Folio.Core.Tests/            xUnit tests for paths, store, renderer, export, samples, WIA
                                compatibility helpers, Nextcloud and Google Drive
 ```
 
@@ -272,13 +321,15 @@ The app layer (`Folio.App`) owns navigation, dialogs, toasts, file pickers, loca
 
 ## Testing and verification notes
 
-- **Core tests**: 156 tests total — 155 pass, 1 skipped by default. The skipped test (`Integration_scan_returns_a_decodable_jpeg`) performs a real hardware scan and runs only when a WIA scanner is physically available and configured. Everything else runs on generated images and fake HTTP handlers:
+- **Core tests**: 158 tests total — 157 pass, 1 skipped by default. The skipped test (`Integration_scan_returns_a_decodable_jpeg`) performs a real hardware scan and runs only when a WIA scanner is physically available and configured. Everything else runs on generated images and fake HTTP handlers:
+  - data-root isolation (`AppPaths` uses `%LocalAppData%\Folio Studio` by default and never `%LocalAppData%\Folio`);
   - document store, page renderer, filters/markup, PDF/PNG/JPG/ZIP exports and sample folios;
   - scanner compatibility helpers — resolution fallback order and clamping, WIA/HRESULT-to-`ScannerErrorKind` mapping, unwrapping of reflection/aggregate exceptions, exception classification;
   - Nextcloud — URL/folder cleaning, DAV URI building, OCS user-ID resolution, PROPFIND authentication, `Depth: infinity` folder listing with `Depth: 1` fallback, folder-depth/count limits, status-to-error mapping, MKCOL folder creation, PUT upload, DPAPI settings round-trip and corrupt/missing settings;
   - Google Drive — authorization URL and PKCE challenge, code exchange, refresh-token handling, connection test, folder listing/paging, upload (new and replaced files), status-to-error mapping, DPAPI settings round-trip.
 - **UI flows verified manually on Windows 11 at 125% scaling**: Studio with a real WIA scanner enumerated (Canon MF440), sample generation, image import, opening/renaming/reordering/deleting pages, deleting a whole folio, every finish filter, pen and highlighter strokes, undo/clear ink, crop drag and apply, rotate, reset edits, autosave and persistence across restarts, library search/empty states/delete, confirmation dialogs, PDF / single-page PNG & JPEG / multi-page PNG & JPEG ZIP exports (output files and ZIP contents inspected), live EN / FR / AR language switching with Arabic right-to-left layout, live Day/Night switching with the chosen mode persisted in `settings.json`, the tabbed cloud card with both providers, and the Nextcloud folder listing against a live Nextcloud 31 server.
-- **Release package verified locally**: the self-contained publish, the Inno Setup installer (silent install, launch, uninstall) and the installed build were run on Windows 11 and worked.
+- **Release package verified locally**: the self-contained publish, the Inno Setup installer (silent install, launch, uninstall) and the installed build were run on Windows 11 and worked with the isolated `%LocalAppData%\Folio Studio` data root.
+- **Store package verified locally**: `scripts\build-store.ps1` builds an x64 `.msixupload` with the Store identity substituted into a generated manifest; the script inspects the archive and validates the identity, required assets and payload. Installing a Store-identity package locally requires a trusted signing certificate or Partner Center submission; the placeholder-identity package is for build verification only.
 - **Scanner hardware caveat**: the development machine's Canon MF440 was enumerated and configured through WIA, but it was offline during testing, so a physical page transfer could not be completed there. The pipeline is built for driver variability and its logic is unit-tested, yet each printer/scanner model's driver still deserves a first real scan on your side. If a scan fails, Folio now names the specific condition (paper empty, cover open, busy, offline, unsupported settings, and so on) in your language.
 - **Google Drive sign-in caveat**: signing in needs a Google Cloud OAuth desktop client ID from you; the OAuth flow, token refresh, folder listing and upload logic are covered by unit tests against a fake handler, but a live sign-in with real Google credentials has not been exercised in this workspace.
 - **Nextcloud live upload caveat**: the Nextcloud client is covered by unit tests against a fake handler and live-tested for connection and folder listing; a real PDF upload to your server was not part of this workspace's verification, so the first upload should be checked on your account (the **Test** button in the cloud card is the quickest check).

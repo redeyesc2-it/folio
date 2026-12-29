@@ -8,7 +8,7 @@
 ; The version can be overridden from the command line, for example /DMyAppVersion=1.2.3.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 #define MyAppName "Folio Scan Studio"
 #define MyAppPublisher "Folio"
@@ -72,5 +72,5 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
-; The library and settings in %LocalAppData%\Folio are intentionally left in
-; place on uninstall so folios and cloud settings survive an upgrade or reinstall.
+; The library and settings in %LocalAppData%\Folio Studio are intentionally left
+; in place on uninstall so folios and cloud settings survive an upgrade or reinstall.

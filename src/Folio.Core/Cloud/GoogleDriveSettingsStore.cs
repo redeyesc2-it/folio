@@ -4,9 +4,9 @@ using System.Text.Json;
 namespace Folio.Core.Cloud;
 
 /// <summary>
-/// Persists Google Drive OAuth details under %LocalAppData%\Folio\gdrive.json.
-/// The client secret and refresh token are encrypted for the current Windows user with DPAPI,
-/// so the file alone never contains a readable secret.
+/// Persists Google Drive OAuth details under <see cref="AppPaths.GoogleDriveSettingsPath"/>
+/// (the app's private data folder). The client secret and refresh token are encrypted for the
+/// current Windows user with DPAPI, so the file alone never contains a readable secret.
 /// </summary>
 public sealed class GoogleDriveSettingsStore
 {
@@ -21,8 +21,7 @@ public sealed class GoogleDriveSettingsStore
 
     public GoogleDriveSettingsStore(string? filePath = null)
     {
-        _filePath = System.IO.Path.GetFullPath(filePath ?? System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folio", "gdrive.json"));
+        _filePath = System.IO.Path.GetFullPath(filePath ?? AppPaths.GoogleDriveSettingsPath);
     }
 
     public string FilePath => _filePath;

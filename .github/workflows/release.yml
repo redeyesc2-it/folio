@@ -1,9 +1,12 @@
 name: Release
 
-# Pushing a tag such as v1.0.0 builds, tests and publishes:
+# Pushing a tag such as v1.0.1 builds, tests and publishes:
 #   - Folio-Setup-<version>.exe  (Inno Setup installer, per-user x64)
 #   - Folio-<version>-win-x64.zip (self-contained portable folder)
-# and attaches both to a GitHub Release for that tag.
+#   - Folio-<version>-x64.msixupload (Microsoft Store package; attached to the
+#     GitHub Release when the FOLIO_STORE_* repository variables are configured,
+#     always kept as a workflow artifact)
+# and attaches the outputs to a GitHub Release for that tag.
 # It can also be run manually against an existing tag from the Actions tab.
 
 on:
@@ -13,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing tag to publish (for example v1.0.0)'
+        description: 'Existing tag to publish (for example v1.0.1)'
         required: true
         type: string
 
@@ -68,6 +71,13 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.version.outputs.version }}" "installer/Folio.iss"
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
 
+      - name: Build Microsoft Store package
+        env:
+          FOLIO_STORE_IDENTITY_NAME: ${{ vars.FOLIO_STORE_IDENTITY_NAME }}
+          FOLIO_STORE_PUBLISHER: ${{ vars.FOLIO_STORE_PUBLISHER }}
+          FOLIO_STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.FOLIO_STORE_PUBLISHER_DISPLAY_NAME }}
+        run: ./scripts/build-store.ps1 -Version "${{ steps.version.outputs.version }}" -OutputDir artifacts/store
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,11 +86,19 @@ jobs:
           $version = "${{ steps.version.outputs.version }}"
           $zip = "artifacts/release/Folio-$version-win-x64.zip"
           $setup = "artifacts/installer/Folio-Setup-$version.exe"
+          $storePkg = "artifacts/store/Folio-$version-x64.msixupload"
+          $storeIdentity = "${{ vars.FOLIO_STORE_IDENTITY_NAME }}"
+          $storePublisher = "${{ vars.FOLIO_STORE_PUBLISHER }}"
+          $storePublisherDisplayName = "${{ vars.FOLIO_STORE_PUBLISHER_DISPLAY_NAME }}"
+          $assets = @($zip, $setup)
+          if ($storeIdentity -and $storePublisher -and $storePublisherDisplayName -and (Test-Path $storePkg)) {
+            $assets += $storePkg
+          }
           gh release view $tag --json id 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $zip $setup --clobber
+            gh release upload $tag @assets --clobber
           } else {
-            gh release create $tag $zip $setup --title "Folio Scan Studio $tag" --generate-notes --verify-tag
+            gh release create $tag @assets --title "Folio Scan Studio $tag" --generate-notes --verify-tag
           }
           if ($LASTEXITCODE -ne 0) { throw "Publishing the release failed" }
 
@@ -91,4 +109,5 @@ jobs:
           path: |
             artifacts/release/*.zip
             artifacts/installer/*.exe
+            artifacts/store/*.msixupload
           if-no-files-found: error
